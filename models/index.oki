@@ -21,6 +21,7 @@ model Title {
   cast_list: String = ""
   trailer_scene: String = "aurora"
   views_count: Int = 0
+  likes_count: Int = 0
 }
 
 model Profile {

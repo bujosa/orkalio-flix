@@ -108,4 +108,12 @@ service PlaybackApi {
     )
     ok(db.insert("Review", review))
   }
+
+  @post "/api/titles/:title_id/like"
+  fn like_title(title_id: String) -> Result<Title, String> uses [db.read, db.write] {
+    ensure_seeded()
+    let title = db.find("Title", title_id).ok_or("404: Title not found")?
+    let updated = title.with(likes_count: title.likes_count + 1)
+    ok(db.update("Title", title.id, updated))
+  }
 }

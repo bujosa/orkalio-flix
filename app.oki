@@ -55,6 +55,13 @@ test "playback progress, my list toggle, and community reviews" {
   assert rev.stars == 5
   assert PlaybackApi.reviews("t-solaris").len() == 1
   assert PlaybackApi.add_review("t-solaris", "Maya", 6, "Invalid stars").is_err()
+
+  let liked = PlaybackApi.like_title("t-solaris").unwrap()
+  assert liked.likes_count == 2151
+
+  let new_prof = ProfileApi.create("Sofia", "#9333EA", false).unwrap()
+  assert new_prof.name == "Sofia"
+  assert ProfileApi.list().len() == 4
 }
 
 test "middleware guards, auth sessions, and studio admin publishing" {

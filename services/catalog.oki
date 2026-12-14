@@ -36,7 +36,8 @@ fn ensure_seeded() uses [db.read, db.write] {
       accent_secondary: "#0B162C",
       cast_list: "Elena Vance, Marcus Thorne, Suki Park",
       trailer_scene: "aurora",
-      views_count: 14820
+      views_count: 14820,
+      likes_count: 4210
     ),
     Title(
       id: "t-velvet",
@@ -58,7 +59,8 @@ fn ensure_seeded() uses [db.read, db.write] {
       accent_secondary: "#18181B",
       cast_list: "Clara Lindholm, Mateo Silva, Henrik Vogel",
       trailer_scene: "plasma",
-      views_count: 11340
+      views_count: 11340,
+      likes_count: 3180
     ),
     Title(
       id: "t-monsoon",
@@ -80,7 +82,8 @@ fn ensure_seeded() uses [db.read, db.write] {
       accent_secondary: "#0F172A",
       cast_list: "Kai Reyes, Nadia Okafor, Kenji Sato",
       trailer_scene: "plasma",
-      views_count: 9820
+      views_count: 9820,
+      likes_count: 2790
     ),
     Title(
       id: "t-glass",
@@ -102,7 +105,8 @@ fn ensure_seeded() uses [db.read, db.write] {
       accent_secondary: "#082F49",
       cast_list: "Astrid Solberg, Liam Gallagher, Freja Holm",
       trailer_scene: "ocean",
-      views_count: 8650
+      views_count: 8650,
+      likes_count: 2340
     ),
     Title(
       id: "t-abyss",
@@ -124,7 +128,8 @@ fn ensure_seeded() uses [db.read, db.write] {
       accent_secondary: "#042F2E",
       cast_list: "Narrated by Dr. Maya Lin",
       trailer_scene: "ocean",
-      views_count: 10210
+      views_count: 10210,
+      likes_count: 3560
     ),
     Title(
       id: "t-starlight",
@@ -146,7 +151,8 @@ fn ensure_seeded() uses [db.read, db.write] {
       accent_secondary: "#1E1B4B",
       cast_list: "Zoe Kim, Leo Morales, Samira Patel",
       trailer_scene: "aurora",
-      views_count: 7940
+      views_count: 7940,
+      likes_count: 2910
     ),
     Title(
       id: "t-obsidian",
@@ -168,7 +174,8 @@ fn ensure_seeded() uses [db.read, db.write] {
       accent_secondary: "#1C1917",
       cast_list: "Julian Mercer, Amara Diallo, Victor Chen",
       trailer_scene: "plasma",
-      views_count: 6810
+      views_count: 6810,
+      likes_count: 1840
     ),
     Title(
       id: "t-echo",
@@ -190,7 +197,8 @@ fn ensure_seeded() uses [db.read, db.write] {
       accent_secondary: "#171717",
       cast_list: "Hannah Brooks, Dev Patel, Nora Al-Mansoor",
       trailer_scene: "aurora",
-      views_count: 9120
+      views_count: 9120,
+      likes_count: 2670
     ),
     Title(
       id: "t-apex",
@@ -212,7 +220,8 @@ fn ensure_seeded() uses [db.read, db.write] {
       accent_secondary: "#09090B",
       cast_list: "Team Helios Racing",
       trailer_scene: "plasma",
-      views_count: 5430
+      views_count: 5430,
+      likes_count: 1620
     ),
     Title(
       id: "t-solaris",
@@ -234,7 +243,8 @@ fn ensure_seeded() uses [db.read, db.write] {
       accent_secondary: "#090D1F",
       cast_list: "Sofia Laurent, Tariq Hassan, Mei-Ling Zhou",
       trailer_scene: "aurora",
-      views_count: 7210
+      views_count: 7210,
+      likes_count: 2150
     )
   ]
 
