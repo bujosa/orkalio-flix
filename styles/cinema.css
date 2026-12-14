@@ -37,6 +37,10 @@ body {
   margin-bottom: 18px;
 }
 
+.orka-nav input {
+  min-width: 230px;
+}
+
 .orka-brand {
   color: var(--orka-red) !important;
   font-weight: 900 !important;
@@ -70,15 +74,13 @@ body {
 }
 
 .orka-hero-art {
+  width: 100% !important;
+  height: auto !important;
+  aspect-ratio: 16 / 9;
+  object-fit: fill !important;
   border-radius: 14px !important;
-  overflow: hidden;
   box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-}
-
-.orka-hero-art img {
-  width: 100%;
-  object-fit: cover;
+  border: 1px solid rgba(255, 255, 255, 0.14);
   display: block;
 }
 
@@ -155,14 +157,12 @@ body {
 }
 
 .orka-poster-img {
+  width: 100% !important;
+  height: auto !important;
+  aspect-ratio: 16 / 9;
+  object-fit: fill !important;
   border-radius: 10px !important;
   cursor: pointer;
-  overflow: hidden;
-}
-
-.orka-poster-img img {
-  width: 100%;
-  object-fit: cover;
   display: block;
 }
 

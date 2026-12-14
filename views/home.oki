@@ -225,7 +225,7 @@ view OrkaFlixHome() uses [ui, net] {
             Input(
               value: bind search_query,
               kind: "search",
-              placeholder: "Search titles, cast, genres...",
+              placeholder: "Search titles, cast...",
               on_submit: run_search
             )
             Button(label: "Search", variant: "secondary", size: "sm", on_click: run_search)
@@ -240,7 +240,7 @@ view OrkaFlixHome() uses [ui, net] {
             for p in profiles {
               Button(
                 key: p.id,
-                label: if p.kids { "{p.name} (Kids)" } else { p.name },
+                label: if p.kids && p.name != "Kids" { "{p.name} (Kids)" } else { p.name },
                 size: "sm",
                 variant: if p.id == active_profile_id { "primary" } else { "ghost" },
                 class: if p.id == active_profile_id { "orka-profile-chip orka-profile-chip-active" } else { "orka-profile-chip" },
