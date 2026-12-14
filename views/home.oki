@@ -1,0 +1,574 @@
+// Main Netflix-style streaming home experience: Hero billboard, Continue Watching,
+// Genre carousels, My List, Profile Switcher, Title Details + Reviews, and Cinema Player.
+import "../models"
+import "../services"
+import "./posters"
+
+view OrkaFlixHome() uses [ui, net] {
+  state titles: List<Title> = []
+  state profiles: List<Profile> = []
+  state watch_entries: List<WatchEntry> = []
+  state active_profile_id: String = "p-alex"
+  state active_profile_name: String = "Alex"
+  state kids_mode: Bool = false
+
+  state active_tab: String = "Home"
+  state active_genre: String = "All"
+  state search_query: String = ""
+  state status_banner: String = ""
+  state loading: Bool = true
+
+  state hero_id: String = ""
+  state detail_open: Bool = false
+  state detail_id: String = ""
+  state detail_reviews: List<Review> = []
+  state review_stars: String = "5"
+  state review_comment: String = ""
+
+  state player_open: Bool = false
+  state player_title_id: String = ""
+  state player_title_name: String = ""
+  state player_scene: String = "aurora"
+  state player_paused: Bool = false
+  state player_sec: Int = 0
+  state player_duration_sec: Int = 3600
+
+  derived hero_title = titles.find((t) => t.id == hero_id)
+  derived detail_title = titles.find((t) => t.id == detail_id)
+  derived in_list_ids = watch_entries.filter((e) => e.in_list).map((e) => e.title_id)
+  derived continue_entries = watch_entries.filter((e) => e.progress_sec > 0 && !e.completed)
+  derived my_list_titles = titles.filter((t) => in_list_ids.contains(t.id))
+  derived trending_titles = titles.filter((t) => t.trending_rank > 0 && t.trending_rank <= 6)
+  derived scifi_titles = titles.filter((t) => t.genre == "Sci-Fi")
+  derived thriller_titles = titles.filter((t) => t.genre == "Thriller" || t.genre == "Action")
+
+  fn sync_catalog() uses [net] {
+    let kind_filter = if active_tab == "Movies" {
+      some("Movie")
+    } else if active_tab == "Series" {
+      some("Series")
+    } else {
+      none
+    }
+    let genre_filter = if active_genre == "All" { none } else { some(active_genre) }
+    let q_filter = if search_query.trim().is_empty() { none } else { some(search_query.trim()) }
+    titles = CatalogApi.list(genre_filter, kind_filter, q_filter, some(kids_mode))
+    watch_entries = PlaybackApi.entries(active_profile_id)
+    if hero_id == "" || !titles.any((t) => t.id == hero_id) {
+      match titles.first() {
+        some(first_t) => { hero_id = first_t.id }
+        none => { hero_id = "" }
+      }
+    }
+    loading = false
+  }
+
+  fn boot() uses [net, ui] {
+    profiles = ProfileApi.list()
+    match ProfileApi.sign_in(active_profile_id) {
+      Ok(session) => {
+        ui.set_token(session.token)
+        active_profile_name = session.profile_name
+      }
+      Err(_) => {}
+    }
+    sync_catalog()
+  }
+
+  fn select_profile(p: Profile) uses [net, ui] {
+    active_profile_id = p.id
+    active_profile_name = p.name
+    kids_mode = p.kids
+    hero_id = ""
+    match ProfileApi.sign_in(p.id) {
+      Ok(session) => { ui.set_token(session.token) }
+      Err(_) => {}
+    }
+    status_banner = if p.kids {
+      "Switched to Kids profile — showing family-friendly titles only."
+    } else {
+      "Watching as {p.name}"
+    }
+    sync_catalog()
+  }
+
+  fn change_tab(tab: String) uses [net] {
+    active_tab = tab
+    sync_catalog()
+  }
+
+  fn change_genre(genre: String) uses [net] {
+    active_genre = genre
+    sync_catalog()
+  }
+
+  fn run_search() uses [net] {
+    sync_catalog()
+  }
+
+  fn clear_filters() uses [net] {
+    active_tab = "Home"
+    active_genre = "All"
+    search_query = ""
+    sync_catalog()
+  }
+
+  fn toggle_list(tid: String) uses [net] {
+    match PlaybackApi.toggle_my_list(active_profile_id, tid) {
+      Ok(entry) => {
+        watch_entries = PlaybackApi.entries(active_profile_id)
+        status_banner = if entry.in_list { "Added to My List." } else { "Removed from My List." }
+      }
+      Err(msg) => { status_banner = msg }
+    }
+  }
+
+  fn open_details(t: Title) uses [net] {
+    detail_id = t.id
+    hero_id = t.id
+    detail_reviews = PlaybackApi.reviews(t.id)
+    review_comment = ""
+    review_stars = "5"
+    detail_open = true
+  }
+
+  fn close_details() uses [ui] {
+    detail_open = false
+  }
+
+  fn submit_review() uses [net] {
+    if detail_id == "" {
+      return
+    }
+    let stars_num = review_stars.parse_int().unwrap_or(5)
+    match PlaybackApi.add_review(detail_id, active_profile_name, stars_num, review_comment) {
+      Ok(_) => {
+        review_comment = ""
+        detail_reviews = PlaybackApi.reviews(detail_id)
+        status_banner = "Review published!"
+      }
+      Err(msg) => { status_banner = msg }
+    }
+  }
+
+  fn start_watch(t: Title) uses [net] {
+    let existing = watch_entries.find((e) => e.title_id == t.id)
+    let start_sec = match existing {
+      some(e) => if e.completed { 0 } else { e.progress_sec }
+      none => 0
+    }
+    let total_sec = if t.duration_min > 0 { t.duration_min * 60 } else { 3600 }
+    let initial_pos = if start_sec == 0 { 120 } else { start_sec }
+
+    player_title_id = t.id
+    player_title_name = t.name
+    player_scene = t.trailer_scene
+    player_duration_sec = total_sec
+    player_sec = initial_pos
+    player_paused = false
+    detail_open = false
+    player_open = true
+
+    match PlaybackApi.save_progress(active_profile_id, t.id, initial_pos) {
+      Ok(_) => { watch_entries = PlaybackApi.entries(active_profile_id) }
+      Err(_) => {}
+    }
+  }
+
+  fn toggle_pause() uses [ui] {
+    player_paused = !player_paused
+  }
+
+  fn seek_delta(delta: Int) uses [net] {
+    let raw = player_sec + delta
+    let clamped = if raw < 0 { 0 } else if raw > player_duration_sec { player_duration_sec } else { raw }
+    player_sec = clamped
+    if player_title_id != "" {
+      match PlaybackApi.save_progress(active_profile_id, player_title_id, clamped) {
+        Ok(_) => { watch_entries = PlaybackApi.entries(active_profile_id) }
+        Err(_) => {}
+      }
+    }
+  }
+
+  fn close_player() uses [net] {
+    if player_title_id != "" {
+      let _ = PlaybackApi.save_progress(active_profile_id, player_title_id, player_sec)
+      watch_entries = PlaybackApi.entries(active_profile_id)
+    }
+    player_open = false
+  }
+
+  fn reset_watch(tid: String) uses [net] {
+    let _ = PlaybackApi.reset_progress(active_profile_id, tid)
+    watch_entries = PlaybackApi.entries(active_profile_id)
+    status_banner = "Removed from Continue Watching."
+  }
+
+  on_mount { boot() }
+
+  render {
+    Page(title: "OrkaFlix — Stream Originals", lang: "en", theme: "Netflix", class: "orka-page") {
+      Column(gap: 20, width: "full") {
+        // 1. Sticky Top Cinema Navbar
+        Row(justify: "between", align: "center", gap: 16, compact: "wrap", class: "orka-nav") {
+          Row(align: "center", gap: 18, compact: "wrap") {
+            Text("ORKAFLIX", class: "orka-brand")
+            Tabs(
+              items: ["Home", "Movies", "Series", "My List"],
+              active: active_tab,
+              on_change: (tab) => change_tab(tab)
+            )
+          }
+
+          Row(align: "center", gap: 10, compact: "wrap") {
+            Input(
+              value: bind search_query,
+              kind: "search",
+              placeholder: "Search titles, cast, genres...",
+              on_submit: run_search
+            )
+            Button(label: "Search", variant: "secondary", size: "sm", on_click: run_search)
+            Link(to: "/studio", label: "Studio", variant: "button")
+          }
+        }
+
+        // 2. Profile Switcher Bar ("Who's watching?")
+        Row(justify: "between", align: "center", gap: 12, compact: "wrap") {
+          Row(align: "center", gap: 8, compact: "wrap") {
+            Text("Profile:", class: "orka-meta-muted")
+            for p in profiles {
+              Button(
+                key: p.id,
+                label: if p.kids { "{p.name} (Kids)" } else { p.name },
+                size: "sm",
+                variant: if p.id == active_profile_id { "primary" } else { "ghost" },
+                class: if p.id == active_profile_id { "orka-profile-chip orka-profile-chip-active" } else { "orka-profile-chip" },
+                on_click: () => select_profile(p)
+              )
+            }
+          }
+          if status_banner != "" {
+            Badge(text: status_banner, tone: "info")
+          }
+        }
+
+        // 3. Hero Billboard
+        if let some(hero) = hero_title {
+          Motion(effect: "fade", duration: 420, key: hero.id) {
+            Card(padding: 24, class: "orka-hero") {
+              Split(gap: 24) {
+                Column(gap: 12) {
+                  Row(align: "center", gap: 8, compact: "wrap") {
+                    if hero.original {
+                      Badge(text: "O ORIGINAL", tone: "danger")
+                    }
+                    Badge(text: hero.genre, tone: "neutral")
+                    Badge(text: hero.maturity, tone: "warning")
+                    if hero.trending_rank > 0 && hero.trending_rank <= 10 {
+                      Badge(text: "#{hero.trending_rank} in Top 10 Today", tone: "accent", class: "orka-rank-badge")
+                    }
+                  }
+                  Heading(hero.name, class: "orka-hero-title")
+                  Row(align: "center", gap: 12, compact: "wrap") {
+                    Text("{hero.match_score}% Match", class: "orka-match")
+                    Text("{hero.year}", class: "orka-meta-muted")
+                    Text(format_runtime(hero), class: "orka-meta-muted")
+                    Text("{hero.views_count} streams", class: "orka-meta-muted")
+                  }
+                  Text(hero.tagline, class: "orka-tagline")
+                  Text(hero.synopsis, class: "orka-synopsis")
+                  Row(align: "center", gap: 10, compact: "wrap") {
+                    Button(
+                      label: "▶  Play Now",
+                      variant: "primary",
+                      size: "lg",
+                      class: "orka-btn-play",
+                      on_click: () => start_watch(hero)
+                    )
+                    Button(
+                      label: if in_list_ids.contains(hero.id) { "✓ In My List" } else { "+ My List" },
+                      variant: "secondary",
+                      size: "lg",
+                      class: "orka-btn-glass",
+                      on_click: () => toggle_list(hero.id)
+                    )
+                    Button(
+                      label: "More Info",
+                      variant: "ghost",
+                      size: "lg",
+                      class: "orka-btn-glass",
+                      on_click: () => open_details(hero)
+                    )
+                  }
+                }
+                Column(gap: 10) {
+                  Image(
+                    src: poster_uri(hero),
+                    alt: hero.name,
+                    height: 270,
+                    class: "orka-hero-art",
+                    on_click: () => start_watch(hero)
+                  )
+                  Text("Starring: {hero.cast_list}", class: "orka-meta-muted")
+                }
+              }
+            }
+          }
+        }
+
+        // 4. Continue Watching Rail (per-profile live SQLite progress)
+        if active_tab == "Home" && continue_entries.len() > 0 {
+          Column(gap: 12) {
+            Subheading("Continue Watching for {active_profile_name}", class: "orka-section-title")
+            Grid(columns: 3, gap: 16) {
+              for entry in continue_entries {
+                if let some(t) = titles.find((item) => item.id == entry.title_id) {
+                  Card(key: entry.id, padding: 12, class: "orka-poster-card") {
+                    Column(gap: 8) {
+                      Image(
+                        src: poster_uri(t),
+                        alt: t.name,
+                        height: 155,
+                        class: "orka-poster-img",
+                        on_click: () => start_watch(t)
+                      )
+                      Row(justify: "between", align: "center") {
+                        Text(t.name, class: "orka-card-title")
+                        Text("{progress_pct(entry)}%", class: "orka-match")
+                      }
+                      ProgressBar(
+                        value: progress_pct(entry),
+                        max: 100,
+                        label: "{format_clock(entry.progress_sec)} / {format_clock(entry.duration_sec)}"
+                      )
+                      Row(justify: "between", align: "center", gap: 8) {
+                        Button(label: "▶ Resume", variant: "primary", size: "sm", on_click: () => start_watch(t))
+                        Button(label: "Remove", variant: "ghost", size: "sm", on_click: () => reset_watch(t.id))
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+
+        // 5. Genre Filter Strip
+        Row(justify: "between", align: "center", gap: 12, compact: "wrap") {
+          Tabs(
+            items: ["All", "Sci-Fi", "Thriller", "Action", "Drama", "Documentary"],
+            active: active_genre,
+            on_change: (g) => change_genre(g)
+          )
+          if active_genre != "All" || search_query != "" || active_tab != "Home" {
+            Button(label: "Reset Filters", variant: "ghost", size: "sm", on_click: clear_filters)
+          }
+        }
+
+        // 6. My List View vs. Curated Catalog Rows
+        if loading {
+          Spinner(label: "Loading OrkaFlix catalog...", size: "lg")
+        } else if active_tab == "My List" {
+          Column(gap: 12) {
+            Subheading("My List ({my_list_titles.len()})", class: "orka-section-title")
+            if my_list_titles.is_empty() {
+              EmptyState(
+                title: "Your list is empty",
+                subtitle: "Tap '+ My List' on any movie or series to save it for later."
+              )
+            } else {
+              Grid(columns: 3, gap: 16) {
+                for t in my_list_titles {
+                  Card(key: t.id, padding: 12, class: "orka-poster-card") {
+                    Column(gap: 8) {
+                      Image(src: poster_uri(t), alt: t.name, height: 165, class: "orka-poster-img", on_click: () => open_details(t))
+                      Row(justify: "between", align: "center") {
+                        Text(t.name, class: "orka-card-title")
+                        Badge(text: t.maturity, tone: "neutral")
+                      }
+                      Text("{t.match_score}% Match · {t.genre} · {t.year}", class: "orka-meta-muted")
+                      Row(gap: 8) {
+                        Button(label: "▶ Play", variant: "primary", size: "sm", on_click: () => start_watch(t))
+                        Button(label: "Remove", variant: "ghost", size: "sm", on_click: () => toggle_list(t.id))
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        } else if titles.is_empty() {
+          EmptyState(
+            title: "No titles match your search",
+            subtitle: "Try clearing filters or switching out of Kids mode."
+          )
+        } else {
+          Column(gap: 24) {
+            // Trending Now Row (when unfiltered Home)
+            if active_tab == "Home" && active_genre == "All" && search_query == "" && trending_titles.len() > 0 {
+              Column(gap: 12) {
+                Subheading("Trending Now", class: "orka-section-title")
+                Grid(columns: 3, gap: 16) {
+                  for t in trending_titles {
+                    Card(key: t.id, padding: 12, class: "orka-poster-card") {
+                      Column(gap: 8) {
+                        Image(src: poster_uri(t), alt: t.name, height: 165, class: "orka-poster-img", on_click: () => open_details(t))
+                        Row(justify: "between", align: "center") {
+                          Text(t.name, class: "orka-card-title")
+                          Badge(text: "#{t.trending_rank}", tone: "danger", class: "orka-rank-badge")
+                        }
+                        Row(justify: "between", align: "center") {
+                          Text("{t.match_score}% Match · {t.genre}", class: "orka-match")
+                          Text(format_runtime(t), class: "orka-meta-muted")
+                        }
+                        Row(gap: 8) {
+                          Button(label: "▶ Play", variant: "primary", size: "sm", on_click: () => start_watch(t))
+                          Button(
+                            label: if in_list_ids.contains(t.id) { "✓ Saved" } else { "+ List" },
+                            variant: "secondary",
+                            size: "sm",
+                            on_click: () => toggle_list(t.id)
+                          )
+                          Button(label: "Details", variant: "ghost", size: "sm", on_click: () => open_details(t))
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+
+            // Full Filtered Catalog Grid
+            Column(gap: 12) {
+              Subheading(
+                if active_genre == "All" { "All Titles ({titles.len()})" } else { "{active_genre} ({titles.len()})" },
+                class: "orka-section-title"
+              )
+              Grid(columns: 3, gap: 16) {
+                for t in titles {
+                  Card(key: t.id, padding: 12, class: "orka-poster-card") {
+                    Column(gap: 8) {
+                      Image(src: poster_uri(t), alt: t.name, height: 165, class: "orka-poster-img", on_click: () => open_details(t))
+                      Row(justify: "between", align: "center") {
+                        Text(t.name, class: "orka-card-title")
+                        Badge(text: t.kind, tone: "neutral")
+                      }
+                      Text("{t.year} · {t.maturity} · {format_runtime(t)}", class: "orka-meta-muted")
+                      Text(t.tagline, class: "orka-meta-muted")
+                      Row(gap: 8) {
+                        Button(label: "▶ Play", variant: "primary", size: "sm", on_click: () => start_watch(t))
+                        Button(
+                          label: if in_list_ids.contains(t.id) { "✓ Saved" } else { "+ List" },
+                          variant: "secondary",
+                          size: "sm",
+                          on_click: () => toggle_list(t.id)
+                        )
+                        Button(label: "Info", variant: "ghost", size: "sm", on_click: () => open_details(t))
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+
+      // 7. Title Details + Community Reviews Modal
+      Modal(
+        open: detail_open,
+        title: match detail_title { some(t) => t.name none => "Title Details" },
+        subtitle: match detail_title { some(t) => "{t.match_score}% Match · {t.year} · {t.maturity} · {format_runtime(t)}" none => "" },
+        on_close: close_details
+      ) {
+        if let some(t) = detail_title {
+          Column(gap: 14) {
+            Image(src: poster_uri(t), alt: t.name, height: 220, class: "orka-hero-art", on_click: () => start_watch(t))
+            Text(t.tagline, class: "orka-tagline")
+            Text(t.synopsis, class: "orka-synopsis")
+            Text("Cast: {t.cast_list}", class: "orka-meta-muted")
+            Row(gap: 10, compact: "wrap") {
+              Button(label: "▶ Play Now", variant: "primary", class: "orka-btn-play", on_click: () => start_watch(t))
+              Button(
+                label: if in_list_ids.contains(t.id) { "✓ In My List" } else { "+ Add to My List" },
+                variant: "secondary",
+                on_click: () => toggle_list(t.id)
+              )
+            }
+            Divider()
+            Subheading("Viewer Reviews ({detail_reviews.len()})")
+            Row(gap: 8, align: "end", compact: "wrap") {
+              Select(
+                value: bind review_stars,
+                label: "Rating",
+                options: ["5", "4", "3", "2", "1"]
+              )
+              Input(
+                value: bind review_comment,
+                label: "Write a review",
+                placeholder: "Share your thoughts...",
+                grow: true,
+                on_submit: submit_review
+              )
+              Button(label: "Post", variant: "primary", on_click: submit_review)
+            }
+            if detail_reviews.is_empty() {
+              Text("No reviews yet. Be the first to rate {t.name}!", class: "orka-meta-muted")
+            } else {
+              Column(gap: 8) {
+                for rev in detail_reviews {
+                  Card(key: rev.id, padding: 10, class: "orka-review-card") {
+                    Column(gap: 4) {
+                      Row(justify: "between", align: "center") {
+                        Text(rev.profile_name, class: "orka-card-title")
+                        Text(stars_text(rev.stars), class: "orka-match")
+                      }
+                      Text(rev.comment, class: "orka-synopsis")
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+
+      // 8. Interactive Cinema Watch Player Modal (animated Shader + live SQLite progress)
+      Modal(
+        open: player_open,
+        title: "Now Playing — {player_title_name}",
+        subtitle: if player_paused { "Paused at {format_clock(player_sec)}" } else { "4K HDR · Dolby Atmos · {format_clock(player_sec)} / {format_clock(player_duration_sec)}" },
+        on_close: close_player
+      ) {
+        Column(gap: 14) {
+          Column(class: "orka-player-stage") {
+            Canvas(width: 820, height: 320, fps: 30, duration: 12000, paused: player_paused) {
+              Shader(kind: if player_scene == "plasma" { "plasma" } else if player_scene == "ocean" { "ocean" } else { "aurora" }, speed: 120, intensity: 88)
+              Particles(kind: "stars", count: 42, speed: 60)
+              Circle(x: 410 + 180 * math.cos(seconds * 1.2), y: 160 + 55 * math.sin(seconds * 1.8), radius: 24, fill: "#E50914")
+            }
+          }
+          ProgressBar(
+            value: if player_duration_sec > 0 { floor((player_sec * 100) / player_duration_sec) } else { 0 },
+            max: 100,
+            label: "{format_clock(player_sec)} / {format_clock(player_duration_sec)}"
+          )
+          Row(justify: "between", align: "center", gap: 10, compact: "wrap") {
+            Row(gap: 8, compact: "wrap") {
+              Button(
+                label: if player_paused { "▶ Resume" } else { "❚❚ Pause" },
+                variant: "primary",
+                on_click: toggle_pause
+              )
+              Button(label: "-5m", variant: "secondary", on_click: () => seek_delta(-300))
+              Button(label: "+10m", variant: "secondary", on_click: () => seek_delta(600))
+              Button(label: "Finish", variant: "ghost", on_click: () => seek_delta(player_duration_sec))
+            }
+            Button(label: "Save & Exit", variant: "danger", on_click: close_player)
+          }
+        }
+      }
+    }
+  }
+}

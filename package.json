@@ -1,0 +1,17 @@
+{
+  "name": "orkaflix",
+  "version": "1.0.0",
+  "private": true,
+  "description": "OrkaFlix — Full-stack Netflix-style streaming platform built in modular Orkalio",
+  "scripts": {
+    "dev": "orkalio dev",
+    "check": "orkalio check",
+    "test": "orkalio test",
+    "verify": "orkalio verify --minify",
+    "build": "orkalio build --target all --minify",
+    "build:c": "orkalio build --target c --minify",
+    "build:edge": "orkalio build --target edge --minify",
+    "start": "node dist/server/server.mjs",
+    "start:native": "./dist/c/main"
+  }
+}

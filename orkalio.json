@@ -1,0 +1,6 @@
+{
+  "name": "orkaflix",
+  "version": "1.0.0",
+  "entry": "app.oki",
+  "target": "all"
+}
