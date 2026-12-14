@@ -802,6 +802,7 @@ view OrkaFlixHome() uses [ui, net] {
               on_submit: create_new_profile
             )
             Checkbox(checked: bind new_profile_kids, label: "Kids Safe Mode")
+            Text("Kids Safe", muted: true)
             Button(label: "+ Create", variant: "primary", on_click: create_new_profile)
           }
         }
