@@ -84,7 +84,7 @@ fn poster_uri(t: Title) -> String {
   let badge = if t.original {
     "<rect x='22' y='18' width='18' height='22' rx='3' fill='#E50914'/><text x='31' y='34' text-anchor='middle' font-family='system-ui,sans-serif' font-size='14' font-weight='900' fill='#FFFFFF'>O</text><text x='48' y='34' font-family='system-ui,sans-serif' font-size='11' font-weight='800' letter-spacing='3.2' fill='#E4E4E7'>{kind_label}</text>"
   } else {
-    "<text x='22' y='34' font-family='system-ui,sans-serif' font-size='11' font-weight='800' letter-spacing='3' fill='#E50914'>ORKAFLIX</text>"
+    "<text x='22' y='34' font-family='system-ui,sans-serif' font-size='11' font-weight='800' letter-spacing='3' fill='#E50914'>ONZAFLIX</text>"
   }
   let rank_pill = if t.trending_rank > 0 && t.trending_rank <= 10 {
     "<rect x='392' y='18' width='66' height='26' rx='5' fill='#E50914'/><text x='425' y='35' text-anchor='middle' font-family='system-ui,sans-serif' font-size='11' font-weight='900' letter-spacing='1' fill='#FFFFFF'>TOP {t.trending_rank}</text>"

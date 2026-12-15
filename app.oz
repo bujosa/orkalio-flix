@@ -1,12 +1,12 @@
-// OrkaFlix — Full-Stack Netflix-Style Streaming Platform in Modular Orkalio.
+// OnzaFlix — Full-Stack Netflix-Style Streaming Platform in Modular Onza.
 import "./styles/cinema.css"
 import "./models"
 import "./middleware" as mw
 import "./services"
 import "./views"
 
-route "/" -> OrkaFlixHome
-route "/studio" -> OrkaFlixStudio
+route "/" -> OnzaFlixHome
+route "/studio" -> OnzaFlixStudio
 
 test "catalog seeding, filtering, kids mode, and studio stats" {
   let count = CatalogApi.seed()
@@ -67,7 +67,7 @@ test "playback progress, my list toggle, and community reviews" {
 test "middleware guards, auth sessions, and studio admin publishing" {
   let _ = CatalogApi.seed()
 
-  http.set_header("x-orkaflix-region", "eu-west")
+  http.set_header("x-onzaflix-region", "eu-west")
   mw.attach_cinema_context()
   assert http.ctx("region") == some("eu-west")
 

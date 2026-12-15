@@ -1,6 +1,6 @@
 dist/
 .aether-data/
-.orkalio/
+.onza/
 node_modules/
 .DS_Store
 *.db

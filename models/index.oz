@@ -1,4 +1,4 @@
-// Domain models and API response contracts for OrkaFlix.
+// Domain models and API response contracts for OnzaFlix.
 
 model Title {
   id: String

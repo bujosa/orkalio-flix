@@ -1,4 +1,0 @@
-// Barrel module re-exporting all OrkaFlix UI helpers and views.
-import "./posters"
-import "./home"
-import "./studio"

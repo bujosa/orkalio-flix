@@ -30,7 +30,7 @@ service ProfileApi {
     let profile = db.find("Profile", profile_id).ok_or("404: Profile not found")?
     let role = if profile.kids { "viewer" } else { "admin" }
     let token = auth.issue_token(profile.id, role)
-    http.set_cookie("orkaflix_profile", profile.id)
+    http.set_cookie("onzaflix_profile", profile.id)
     ok(AuthSession(token: token, profile_id: profile.id, profile_name: profile.name, role: role))
   }
 }

@@ -1,16 +1,16 @@
 {
-  "name": "orkaflix",
+  "name": "onzaflix",
   "version": "1.0.0",
   "private": true,
-  "description": "OrkaFlix — Full-stack Netflix-style streaming platform built in modular Orkalio",
+  "description": "OnzaFlix — Full-stack Netflix-style streaming platform built in modular Onza",
   "scripts": {
-    "dev": "orkalio dev",
-    "check": "orkalio check",
-    "test": "orkalio test",
-    "verify": "orkalio verify --minify",
-    "build": "orkalio build --target all --minify",
-    "build:c": "orkalio build --target c --minify",
-    "build:edge": "orkalio build --target edge --minify",
+    "dev": "onza dev",
+    "check": "onza check",
+    "test": "onza test",
+    "verify": "onza verify --minify",
+    "build": "onza build --target all --minify",
+    "build:c": "onza build --target c --minify",
+    "build:edge": "onza build --target edge --minify",
     "start": "node dist/server/server.mjs",
     "start:native": "./dist/c/main"
   }

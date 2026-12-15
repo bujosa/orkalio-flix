@@ -3,7 +3,7 @@ import "../models"
 import "../services"
 import "./posters"
 
-view OrkaFlixStudio() uses [ui, net] {
+view OnzaFlixStudio() uses [ui, net] {
   state stats: StudioStats = StudioStats(
     total_titles: 0,
     total_movies: 0,
@@ -91,11 +91,11 @@ view OrkaFlixStudio() uses [ui, net] {
   }
 
   render {
-    Page(title: "OrkaFlix Studio — Catalog Admin", lang: "en", theme: "Netflix", class: "orka-page") {
+    Page(title: "OnzaFlix Studio — Catalog Admin", lang: "en", theme: "Netflix", class: "onza-page") {
       Column(gap: 20, width: "full") {
-        Row(justify: "between", align: "center", gap: 16, compact: "wrap", class: "orka-nav") {
+        Row(justify: "between", align: "center", gap: 16, compact: "wrap", class: "onza-nav") {
           Row(align: "center", gap: 14) {
-            Text("ORKAFLIX STUDIO", class: "orka-brand")
+            Text("ONZAFLIX STUDIO", class: "onza-brand")
             Badge(text: "Region: {stats.region}", tone: "info")
           }
           Row(align: "center", gap: 10) {
@@ -124,9 +124,9 @@ view OrkaFlixStudio() uses [ui, net] {
         }
 
         // Publish New Original Form
-        Card(padding: 20, class: "orka-studio-card") {
+        Card(padding: 20, class: "onza-studio-card") {
           Column(gap: 14) {
-            Subheading("Publish New OrkaFlix Original")
+            Subheading("Publish New OnzaFlix Original")
             Row(gap: 12, compact: "wrap") {
               Input(value: bind form_name, label: "Title Name", placeholder: "e.g. Quantum Horizon", grow: true)
               Input(value: bind form_tagline, label: "Tagline", placeholder: "One unforgettable line...", grow: true)
@@ -152,14 +152,14 @@ view OrkaFlixStudio() uses [ui, net] {
           Subheading("Live Catalog ({titles.len()} titles)")
           Grid(columns: 3, gap: 14) {
             for t in titles {
-              Card(key: t.id, padding: 12, class: "orka-poster-card") {
+              Card(key: t.id, padding: 12, class: "onza-poster-card") {
                 Column(gap: 8) {
-                  Image(src: poster_uri(t), alt: t.name, height: 145, class: "orka-poster-img")
+                  Image(src: poster_uri(t), alt: t.name, height: 145, class: "onza-poster-img")
                   Row(justify: "between", align: "center") {
-                    Text(t.name, class: "orka-card-title")
+                    Text(t.name, class: "onza-card-title")
                     Badge(text: "{t.views_count} views", tone: "info")
                   }
-                  Text("{t.genre} · {t.kind} · {t.year} · {t.maturity}", class: "orka-meta-muted")
+                  Text("{t.genre} · {t.kind} · {t.year} · {t.maturity}", class: "onza-meta-muted")
                   Button(label: "Delete Title", variant: "danger", size: "sm", on_click: () => remove_title(t.id))
                 }
               }

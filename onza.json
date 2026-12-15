@@ -1,6 +1,6 @@
 {
-  "name": "orkaflix",
+  "name": "onzaflix",
   "version": "1.0.0",
-  "entry": "app.oki",
+  "entry": "app.oz",
   "target": "all"
 }

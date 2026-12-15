@@ -5,12 +5,12 @@ let DEMO_STUDIO_KEY = "studio-demo-2026"
 
 @before "/api/*"
 fn attach_cinema_context() {
-  let region = http.header("x-orkaflix-region").unwrap_or("us-east")
+  let region = http.header("x-onzaflix-region").unwrap_or("us-east")
   let profile = http.header("x-profile-id").unwrap_or("p-alex")
   http.set_ctx("region", region)
   http.set_ctx("profile_id", profile)
-  http.set_response_header("X-Powered-By", "OrkaFlix / Orkalio")
-  http.set_response_header("X-OrkaFlix-Region", region)
+  http.set_response_header("X-Powered-By", "OnzaFlix / Onza")
+  http.set_response_header("X-OnzaFlix-Region", region)
 }
 
 @middleware
@@ -28,7 +28,7 @@ fn require_studio_key() -> Result<Bool, String> {
 
 @after "/api/*"
 fn tag_api_response(status: Int) {
-  http.set_response_header("X-OrkaFlix-Status", "{status}")
+  http.set_response_header("X-OnzaFlix-Status", "{status}")
 }
 
 @on_error

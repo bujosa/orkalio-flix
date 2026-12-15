@@ -1,11 +1,11 @@
-// OrkaFlix Main Experience: Full-Bleed Animated Hero Billboard, Horizontal Poster Rails,
+// OnzaFlix Main Experience: Full-Bleed Animated Hero Billboard, Horizontal Poster Rails,
 // Signature Netflix Top-10 Numerals, 3D Interactive Coming Soon Showcase, Who's Watching Modal,
 // Title Details + Live Reviews, and Multi-Episode Cinema Watch Player.
 import "../models"
 import "../services"
 import "./posters"
 
-view OrkaFlixHome() uses [ui, net] {
+view OnzaFlixHome() uses [ui, net] {
   state titles: List<Title> = []
   state profiles: List<Profile> = []
   state watch_entries: List<WatchEntry> = []
@@ -330,13 +330,13 @@ view OrkaFlixHome() uses [ui, net] {
   on_mount { boot() }
 
   render {
-    Page(title: "OrkaFlix — Stream 4K Originals", lang: "en", theme: "Netflix", class: "orka-page") {
+    Page(title: "OnzaFlix — Stream 4K Originals", lang: "en", theme: "Netflix", class: "onza-page") {
       Column(gap: 22, width: "full") {
         // 1. Sticky Netflix Cinema Navbar
-        Row(justify: "between", align: "center", gap: 16, compact: "wrap", class: "orka-nav") {
+        Row(justify: "between", align: "center", gap: 16, compact: "wrap", class: "onza-nav") {
           Row(align: "center", gap: 16, compact: "wrap") {
-            Text("ORKAFLIX", class: "orka-brand")
-            Badge(text: "● 4K LIVE", tone: "danger", class: "orka-live-pill")
+            Text("ONZAFLIX", class: "onza-brand")
+            Badge(text: "● 4K LIVE", tone: "danger", class: "onza-live-pill")
             Tabs(
               items: ["Home", "Movies", "Series", "My List"],
               active: active_tab,
@@ -356,7 +356,7 @@ view OrkaFlixHome() uses [ui, net] {
               label: "👤 {active_profile_name}",
               variant: "ghost",
               size: "sm",
-              class: "orka-profile-chip orka-profile-chip-active",
+              class: "onza-profile-chip onza-profile-chip-active",
               on_click: open_profiles
             )
             Link(to: "/studio", label: "Studio", variant: "button")
@@ -366,14 +366,14 @@ view OrkaFlixHome() uses [ui, net] {
         // 2. Quick Profile Strip & Live Status
         Row(justify: "between", align: "center", gap: 12, compact: "wrap") {
           Row(align: "center", gap: 8, compact: "wrap") {
-            Text("Who's watching:", class: "orka-meta-muted")
+            Text("Who's watching:", class: "onza-meta-muted")
             for p in profiles {
               Button(
                 key: p.id,
                 label: if p.kids && p.name != "Kids" { "{p.name} (Kids)" } else { p.name },
                 size: "sm",
                 variant: if p.id == active_profile_id { "primary" } else { "ghost" },
-                class: if p.id == active_profile_id { "orka-profile-chip orka-profile-chip-active" } else { "orka-profile-chip" },
+                class: if p.id == active_profile_id { "onza-profile-chip onza-profile-chip-active" } else { "onza-profile-chip" },
                 on_click: () => select_profile(p)
               )
             }
@@ -387,7 +387,7 @@ view OrkaFlixHome() uses [ui, net] {
         // 3. Full-Bleed Animated Netflix Hero Billboard
         if let some(hero) = hero_title {
           Motion(effect: "rise", duration: 420, key: hero.id) {
-            Card(padding: 28, class: "orka-hero") {
+            Card(padding: 28, class: "onza-hero") {
               Split(gap: 28) {
                 Column(gap: 13) {
                   Row(align: "center", gap: 8, compact: "wrap") {
@@ -397,45 +397,45 @@ view OrkaFlixHome() uses [ui, net] {
                     Badge(text: "4K HDR · ATMOS", tone: "info")
                     Badge(text: hero.maturity, tone: "warning")
                     if hero.trending_rank > 0 && hero.trending_rank <= 10 {
-                      Badge(text: "#{hero.trending_rank} in Top 10 Today", tone: "accent", class: "orka-rank-badge")
+                      Badge(text: "#{hero.trending_rank} in Top 10 Today", tone: "accent", class: "onza-rank-badge")
                     }
                   }
-                  Heading(hero.name, class: "orka-hero-title")
+                  Heading(hero.name, class: "onza-hero-title")
                   Row(align: "center", gap: 14, compact: "wrap") {
-                    Text("{hero.match_score}% Match", class: "orka-match")
-                    Text("{hero.year}", class: "orka-meta-muted")
-                    Text(format_runtime(hero), class: "orka-meta-muted")
-                    Text("❤️ {hero.likes_count}", class: "orka-meta-muted")
+                    Text("{hero.match_score}% Match", class: "onza-match")
+                    Text("{hero.year}", class: "onza-meta-muted")
+                    Text(format_runtime(hero), class: "onza-meta-muted")
+                    Text("❤️ {hero.likes_count}", class: "onza-meta-muted")
                   }
-                  Text(hero.tagline, class: "orka-tagline")
-                  Text(hero.synopsis, class: "orka-synopsis")
+                  Text(hero.tagline, class: "onza-tagline")
+                  Text(hero.synopsis, class: "onza-synopsis")
                   Row(align: "center", gap: 10, compact: "wrap") {
                     Button(
                       label: "▶  Play",
                       variant: "primary",
                       size: "lg",
-                      class: "orka-btn-play",
+                      class: "onza-btn-play",
                       on_click: () => start_watch(hero)
                     )
                     Button(
                       label: if in_list_ids.contains(hero.id) { "✓ My List" } else { "+ My List" },
                       variant: "secondary",
                       size: "lg",
-                      class: "orka-btn-glass",
+                      class: "onza-btn-glass",
                       on_click: () => toggle_list(hero.id)
                     )
                     Button(
                       label: "👍 Like",
                       variant: "ghost",
                       size: "lg",
-                      class: "orka-btn-glass",
+                      class: "onza-btn-glass",
                       on_click: () => like_now(hero.id, "Liked!")
                     )
                     Button(
                       label: "ⓘ More Info",
                       variant: "ghost",
                       size: "lg",
-                      class: "orka-btn-glass",
+                      class: "onza-btn-glass",
                       on_click: () => open_details(hero)
                     )
                   }
@@ -456,7 +456,7 @@ view OrkaFlixHome() uses [ui, net] {
                 }
                 Column(gap: 10) {
                   if hero_live_fx {
-                    Column(class: "orka-hero-stage") {
+                    Column(class: "onza-hero-stage") {
                       Canvas(width: 640, height: 340, fps: 30, duration: 12000) {
                         Shader(
                           kind: if hero.trailer_scene == "plasma" { "plasma" } else if hero.trailer_scene == "ocean" { "ocean" } else { "aurora" },
@@ -476,12 +476,12 @@ view OrkaFlixHome() uses [ui, net] {
                     Image(
                       src: poster_uri(hero),
                       alt: hero.name,
-                      class: "orka-hero-art",
+                      class: "onza-hero-art",
                       on_click: () => start_watch(hero)
                     )
                   }
                   Row(justify: "between", align: "center") {
-                    Text("Starring: {hero.cast_list}", class: "orka-meta-muted")
+                    Text("Starring: {hero.cast_list}", class: "onza-meta-muted")
                     Badge(text: if hero_live_fx { "LIVE SHADER PREVIEW" } else { "HD POSTER" }, tone: "accent")
                   }
                 }
@@ -493,21 +493,21 @@ view OrkaFlixHome() uses [ui, net] {
         // 4. Continue Watching Horizontal Rail (Netflix Red Progress Bars!)
         if active_tab == "Home" && continue_entries.len() > 0 {
           Column(gap: 8) {
-            Subheading("Continue Watching for {active_profile_name}", class: "orka-section-title")
-            Row(gap: 18, class: "orka-rail") {
+            Subheading("Continue Watching for {active_profile_name}", class: "onza-section-title")
+            Row(gap: 18, class: "onza-rail") {
               for entry in continue_entries {
                 if let some(t) = titles.find((item) => item.id == entry.title_id) {
-                  Card(key: entry.id, padding: 12, class: "orka-poster-card orka-rail-card") {
-                    Column(gap: 8, class: "orka-progress") {
+                  Card(key: entry.id, padding: 12, class: "onza-poster-card onza-rail-card") {
+                    Column(gap: 8, class: "onza-progress") {
                       Image(
                         src: poster_uri(t),
                         alt: t.name,
-                        class: "orka-poster-img",
+                        class: "onza-poster-img",
                         on_click: () => start_watch(t)
                       )
                       Row(justify: "between", align: "center") {
-                        Text(t.name, class: "orka-card-title")
-                        Text("{progress_pct(entry)}%", class: "orka-match")
+                        Text(t.name, class: "onza-card-title")
+                        Text("{progress_pct(entry)}%", class: "onza-match")
                       }
                       ProgressBar(
                         value: progress_pct(entry),
@@ -530,22 +530,22 @@ view OrkaFlixHome() uses [ui, net] {
         if active_tab == "Home" && active_genre == "All" && search_query == "" && trending_titles.len() > 0 {
           Column(gap: 8) {
             Row(justify: "between", align: "center") {
-              Subheading("Top 10 in OrkaFlix Today", class: "orka-section-title")
+              Subheading("Top 10 in OnzaFlix Today", class: "onza-section-title")
               Badge(text: "SCROLL HORIZONTALLY →", tone: "neutral")
             }
-            Row(gap: 18, class: "orka-rail") {
+            Row(gap: 18, class: "onza-rail") {
               for t in trending_titles {
-                Card(key: "top-{t.id}", padding: 12, class: "orka-poster-card orka-top10-card") {
+                Card(key: "top-{t.id}", padding: 12, class: "onza-poster-card onza-top10-card") {
                   Column(gap: 8) {
                     Image(
                       src: top10_poster_uri(t),
                       alt: "#{t.trending_rank} {t.name}",
-                      class: "orka-top10-img",
+                      class: "onza-top10-img",
                       on_click: () => open_details(t)
                     )
                     Row(justify: "between", align: "center") {
-                      Text("{t.year} · {t.maturity} · {format_runtime(t)}", class: "orka-meta-muted")
-                      Text("❤️ {t.likes_count}", class: "orka-meta-muted")
+                      Text("{t.year} · {t.maturity} · {format_runtime(t)}", class: "onza-meta-muted")
+                      Text("❤️ {t.likes_count}", class: "onza-meta-muted")
                     }
                     Row(gap: 8) {
                       Button(label: "▶ Play", variant: "primary", size: "sm", on_click: () => start_watch(t))
@@ -564,14 +564,14 @@ view OrkaFlixHome() uses [ui, net] {
           }
         }
 
-        // 6. Interactive 3D & Live Landscape "Coming Soon" OrkaFlix 4K Vault Banner
+        // 6. Interactive 3D & Live Landscape "Coming Soon" OnzaFlix 4K Vault Banner
         if active_tab == "Home" && active_genre == "All" && search_query == "" {
-          Card(padding: 24, class: "orka-3d-banner") {
+          Card(padding: 24, class: "onza-3d-banner") {
             Column(gap: 16) {
               Row(justify: "between", align: "center", compact: "wrap") {
                 Row(align: "center", gap: 10, compact: "wrap") {
                   Badge(text: "COMING SOON · SUMMER 2026", tone: "danger")
-                  Subheading("Hyperion Fjord — Interactive 4K World & 3D Relic Preview", class: "orka-section-title")
+                  Subheading("Hyperion Fjord — Interactive 4K World & 3D Relic Preview", class: "onza-section-title")
                 }
                 Button(
                   label: if reminder_set { "✓ Reminder Active" } else { "🔔 Remind Me" },
@@ -582,7 +582,7 @@ view OrkaFlixHome() uses [ui, net] {
               }
               Split(gap: 20) {
                 Column(gap: 8) {
-                  Column(class: "orka-3d-viewport") {
+                  Column(class: "onza-3d-viewport") {
                     Landscape(
                       sky: "aurora",
                       terrain: "fjord",
@@ -593,10 +593,10 @@ view OrkaFlixHome() uses [ui, net] {
                       alt: "Hyperion Fjord animated aurora backdrop"
                     )
                   }
-                  Text("Live procedural Nordic aurora cinematography rendered at 60fps in pure Orkalio.", class: "orka-meta-muted")
+                  Text("Live procedural Nordic aurora cinematography rendered at 60fps in pure Onza.", class: "onza-meta-muted")
                 }
                 Column(gap: 10) {
-                  Column(class: "orka-3d-viewport") {
+                  Column(class: "onza-3d-viewport") {
                     Solid(
                       kind: vault_solid,
                       speed: 26,
@@ -605,7 +605,7 @@ view OrkaFlixHome() uses [ui, net] {
                     )
                   }
                   Row(justify: "between", align: "center", compact: "wrap") {
-                    Text("Drag to spin 3D Relic:", class: "orka-meta-muted")
+                    Text("Drag to spin 3D Relic:", class: "onza-meta-muted")
                     Row(gap: 6) {
                       Button(label: "Torus", size: "sm", variant: if vault_solid == "torus" { "primary" } else { "ghost" }, on_click: () => select_vault_solid("torus"))
                       Button(label: "Crystal", size: "sm", variant: if vault_solid == "crystal" { "primary" } else { "ghost" }, on_click: () => select_vault_solid("crystal"))
@@ -633,10 +633,10 @@ view OrkaFlixHome() uses [ui, net] {
 
         // 8. My List View vs. Curated Horizontal Rails & Filtered Catalog
         if loading {
-          Spinner(label: "Loading OrkaFlix catalog...", size: "lg")
+          Spinner(label: "Loading OnzaFlix catalog...", size: "lg")
         } else if active_tab == "My List" {
           Column(gap: 12) {
-            Subheading("My List ({my_list_titles.len()})", class: "orka-section-title")
+            Subheading("My List ({my_list_titles.len()})", class: "onza-section-title")
             if my_list_titles.is_empty() {
               EmptyState(
                 title: "Your list is empty",
@@ -645,14 +645,14 @@ view OrkaFlixHome() uses [ui, net] {
             } else {
               Grid(columns: 3, gap: 18) {
                 for t in my_list_titles {
-                  Card(key: t.id, padding: 12, class: "orka-poster-card") {
+                  Card(key: t.id, padding: 12, class: "onza-poster-card") {
                     Column(gap: 8) {
-                      Image(src: poster_uri(t), alt: t.name, class: "orka-poster-img", on_click: () => open_details(t))
+                      Image(src: poster_uri(t), alt: t.name, class: "onza-poster-img", on_click: () => open_details(t))
                       Row(justify: "between", align: "center") {
-                        Text(t.name, class: "orka-card-title")
+                        Text(t.name, class: "onza-card-title")
                         Badge(text: t.maturity, tone: "neutral")
                       }
-                      Text("{t.match_score}% Match · {t.genre} · {t.year}", class: "orka-meta-muted")
+                      Text("{t.match_score}% Match · {t.genre} · {t.year}", class: "onza-meta-muted")
                       Row(gap: 8) {
                         Button(label: "▶ Play", variant: "primary", size: "sm", on_click: () => start_watch(t))
                         Button(label: "Remove", variant: "ghost", size: "sm", on_click: () => toggle_list(t.id))
@@ -672,17 +672,17 @@ view OrkaFlixHome() uses [ui, net] {
           Column(gap: 24) {
             if active_tab == "Home" && active_genre == "All" && search_query == "" && scifi_titles.len() > 0 {
               Column(gap: 8) {
-                Subheading("Sci-Fi & Space Originals", class: "orka-section-title")
-                Row(gap: 18, class: "orka-rail") {
+                Subheading("Sci-Fi & Space Originals", class: "onza-section-title")
+                Row(gap: 18, class: "onza-rail") {
                   for t in scifi_titles {
-                    Card(key: "sf-{t.id}", padding: 12, class: "orka-poster-card orka-rail-card") {
+                    Card(key: "sf-{t.id}", padding: 12, class: "onza-poster-card onza-rail-card") {
                       Column(gap: 8) {
-                        Image(src: poster_uri(t), alt: t.name, class: "orka-poster-img", on_click: () => open_details(t))
+                        Image(src: poster_uri(t), alt: t.name, class: "onza-poster-img", on_click: () => open_details(t))
                         Row(justify: "between", align: "center") {
-                          Text(t.name, class: "orka-card-title")
-                          Text("{t.match_score}% Match", class: "orka-match")
+                          Text(t.name, class: "onza-card-title")
+                          Text("{t.match_score}% Match", class: "onza-match")
                         }
-                        Text("{t.year} · {t.maturity} · {format_runtime(t)}", class: "orka-meta-muted")
+                        Text("{t.year} · {t.maturity} · {format_runtime(t)}", class: "onza-meta-muted")
                         Row(gap: 8) {
                           Button(label: "▶ Play", variant: "primary", size: "sm", on_click: () => start_watch(t))
                           Button(label: "👍 {t.likes_count}", variant: "ghost", size: "sm", on_click: () => like_now(t.id, "Liked!"))
@@ -697,17 +697,17 @@ view OrkaFlixHome() uses [ui, net] {
 
             if active_tab == "Home" && active_genre == "All" && search_query == "" && thriller_action_titles.len() > 0 {
               Column(gap: 8) {
-                Subheading("Edge-of-Your-Seat Thrillers & Action", class: "orka-section-title")
-                Row(gap: 18, class: "orka-rail") {
+                Subheading("Edge-of-Your-Seat Thrillers & Action", class: "onza-section-title")
+                Row(gap: 18, class: "onza-rail") {
                   for t in thriller_action_titles {
-                    Card(key: "ta-{t.id}", padding: 12, class: "orka-poster-card orka-rail-card") {
+                    Card(key: "ta-{t.id}", padding: 12, class: "onza-poster-card onza-rail-card") {
                       Column(gap: 8) {
-                        Image(src: poster_uri(t), alt: t.name, class: "orka-poster-img", on_click: () => open_details(t))
+                        Image(src: poster_uri(t), alt: t.name, class: "onza-poster-img", on_click: () => open_details(t))
                         Row(justify: "between", align: "center") {
-                          Text(t.name, class: "orka-card-title")
+                          Text(t.name, class: "onza-card-title")
                           Badge(text: t.genre, tone: "danger")
                         }
-                        Text("{t.year} · {t.maturity} · {format_runtime(t)}", class: "orka-meta-muted")
+                        Text("{t.year} · {t.maturity} · {format_runtime(t)}", class: "onza-meta-muted")
                         Row(gap: 8) {
                           Button(label: "▶ Play", variant: "primary", size: "sm", on_click: () => start_watch(t))
                           Button(
@@ -728,19 +728,19 @@ view OrkaFlixHome() uses [ui, net] {
             Column(gap: 12) {
               Subheading(
                 if active_genre == "All" { "Browse Full Catalog ({titles.len()})" } else { "{active_genre} ({titles.len()})" },
-                class: "orka-section-title"
+                class: "onza-section-title"
               )
               Grid(columns: 3, gap: 18) {
                 for t in titles {
-                  Card(key: t.id, padding: 12, class: "orka-poster-card") {
+                  Card(key: t.id, padding: 12, class: "onza-poster-card") {
                     Column(gap: 8) {
-                      Image(src: poster_uri(t), alt: t.name, class: "orka-poster-img", on_click: () => open_details(t))
+                      Image(src: poster_uri(t), alt: t.name, class: "onza-poster-img", on_click: () => open_details(t))
                       Row(justify: "between", align: "center") {
-                        Text(t.name, class: "orka-card-title")
+                        Text(t.name, class: "onza-card-title")
                         Badge(text: t.kind, tone: "neutral")
                       }
-                      Text("{t.year} · {t.maturity} · {format_runtime(t)}", class: "orka-meta-muted")
-                      Text(t.tagline, class: "orka-meta-muted")
+                      Text("{t.year} · {t.maturity} · {format_runtime(t)}", class: "onza-meta-muted")
+                      Text(t.tagline, class: "onza-meta-muted")
                       Row(gap: 8) {
                         Button(label: "▶ Play", variant: "primary", size: "sm", on_click: () => start_watch(t))
                         Button(
@@ -770,7 +770,7 @@ view OrkaFlixHome() uses [ui, net] {
         Column(gap: 16) {
           Grid(columns: 3, gap: 14) {
             for p in profiles {
-              Card(key: "tile-{p.id}", padding: 16, class: "orka-profile-tile") {
+              Card(key: "tile-{p.id}", padding: 16, class: "onza-profile-tile") {
                 Column(gap: 10) {
                   Row(justify: "between", align: "center") {
                     Avatar(name: p.name, size: "lg", tone: if p.kids { "success" } else { "danger" })
@@ -780,7 +780,7 @@ view OrkaFlixHome() uses [ui, net] {
                       Badge(text: "ACTIVE", tone: "danger")
                     }
                   }
-                  Text(p.name, class: "orka-card-title")
+                  Text(p.name, class: "onza-card-title")
                   Button(
                     label: if p.id == active_profile_id { "Watching Now" } else { "Switch Profile" },
                     variant: if p.id == active_profile_id { "secondary" } else { "primary" },
@@ -817,12 +817,12 @@ view OrkaFlixHome() uses [ui, net] {
       ) {
         if let some(t) = detail_title {
           Column(gap: 14) {
-            Image(src: poster_uri(t), alt: t.name, class: "orka-hero-art", on_click: () => start_watch(t))
-            Text(t.tagline, class: "orka-tagline")
-            Text(t.synopsis, class: "orka-synopsis")
-            Text("Cast: {t.cast_list}", class: "orka-meta-muted")
+            Image(src: poster_uri(t), alt: t.name, class: "onza-hero-art", on_click: () => start_watch(t))
+            Text(t.tagline, class: "onza-tagline")
+            Text(t.synopsis, class: "onza-synopsis")
+            Text("Cast: {t.cast_list}", class: "onza-meta-muted")
             Row(gap: 10, compact: "wrap") {
-              Button(label: "▶ Play Now", variant: "primary", class: "orka-btn-play", on_click: () => start_watch(t))
+              Button(label: "▶ Play Now", variant: "primary", class: "onza-btn-play", on_click: () => start_watch(t))
               Button(
                 label: if in_list_ids.contains(t.id) { "✓ In My List" } else { "+ My List" },
                 variant: "secondary",
@@ -848,17 +848,17 @@ view OrkaFlixHome() uses [ui, net] {
               Button(label: "Post", variant: "primary", on_click: submit_review)
             }
             if detail_reviews.is_empty() {
-              Text("No reviews yet. Be the first to rate {t.name}!", class: "orka-meta-muted")
+              Text("No reviews yet. Be the first to rate {t.name}!", class: "onza-meta-muted")
             } else {
               Column(gap: 8) {
                 for rev in detail_reviews {
-                  Card(key: rev.id, padding: 10, class: "orka-review-card") {
+                  Card(key: rev.id, padding: 10, class: "onza-review-card") {
                     Column(gap: 4) {
                       Row(justify: "between", align: "center") {
-                        Text(rev.profile_name, class: "orka-card-title")
-                        Text(stars_text(rev.stars), class: "orka-match")
+                        Text(rev.profile_name, class: "onza-card-title")
+                        Text(stars_text(rev.stars), class: "onza-match")
                       }
-                      Text(rev.comment, class: "orka-synopsis")
+                      Text(rev.comment, class: "onza-synopsis")
                     }
                   }
                 }
@@ -879,8 +879,8 @@ view OrkaFlixHome() uses [ui, net] {
         },
         on_close: close_player
       ) {
-        Column(gap: 14, class: "orka-progress") {
-          Column(class: "orka-player-stage") {
+        Column(gap: 14, class: "onza-progress") {
+          Column(class: "onza-player-stage") {
             Canvas(width: 840, height: 340, fps: 30, duration: 12000, paused: player_paused) {
               Shader(
                 kind: if player_scene == "plasma" { "plasma" } else if player_scene == "ocean" { "ocean" } else { "aurora" },
@@ -906,7 +906,7 @@ view OrkaFlixHome() uses [ui, net] {
               Button(label: player_audio, size: "sm", variant: "ghost", on_click: cycle_audio)
               Button(label: player_subs, size: "sm", variant: "ghost", on_click: cycle_subs)
             }
-            Button(label: "Skip Intro ⏭", size: "sm", variant: "secondary", class: "orka-skip-intro", on_click: skip_intro)
+            Button(label: "Skip Intro ⏭", size: "sm", variant: "secondary", class: "onza-skip-intro", on_click: skip_intro)
           }
           ProgressBar(
             value: if player_duration_sec > 0 { floor((player_sec * 100) / player_duration_sec) } else { 0 },

@@ -443,8 +443,8 @@ service CatalogApi {
       id: uid(),
       slug: clean_slug,
       name: clean_name,
-      tagline: if tagline.trim().is_empty() { "An OrkaFlix Original." } else { tagline.trim() },
-      synopsis: if synopsis.trim().is_empty() { "Now streaming exclusively on OrkaFlix." } else { synopsis.trim() },
+      tagline: if tagline.trim().is_empty() { "An OnzaFlix Original." } else { tagline.trim() },
+      synopsis: if synopsis.trim().is_empty() { "Now streaming exclusively on OnzaFlix." } else { synopsis.trim() },
       genre: if genre.trim().is_empty() { "Sci-Fi" } else { genre.trim() },
       kind: if kind == "Series" { "Series" } else { "Movie" },
       year: year,
@@ -457,7 +457,7 @@ service CatalogApi {
       original: true,
       accent_primary: if accent_primary.trim().is_empty() { "#E50914" } else { accent_primary.trim() },
       accent_secondary: "#141414",
-      cast_list: "OrkaFlix Ensemble",
+      cast_list: "OnzaFlix Ensemble",
       trailer_scene: if trailer_scene == "plasma" || trailer_scene == "ocean" { trailer_scene } else { "aurora" },
       views_count: 1
     )
